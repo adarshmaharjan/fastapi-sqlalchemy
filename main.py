@@ -4,8 +4,8 @@ from sqlalchemy.orm import Session
 from database import SessionLocal, engine
 from models import Base, Item
 
-from crud import get_items, create_item
-
+from crud import get_item, create_item
+from schemas import ItemCreate, Item
 
 app = FastAPI()
 
@@ -19,13 +19,13 @@ def get_db():
     finally:
         db.close()
 
-@app.post("/items/")
-async def create_item_endpoint(name:str, description:str, price:int, db:Session = Depends(get_db)):
-    return create_item(db, name, description, price)
+@app.post("/items/", response_model=Item)
+async def create_item_endpoint(item: ItemCreate, db:Session = Depends(get_db)):
+    return create_item(db, item=item)
 
-@app.get("/items/{item_id}")
+@app.get("/items/{item_id}", response_model=Item)
 async def get_item_endpoint(item_id: int, db: Session = Depends(get_db)):
-    item = get_items(db, item_id)
+    item = get_item(db, item_id)
     if item is None:
         raise HTTPException(status_code=404, detail="Item not found")
     return item
